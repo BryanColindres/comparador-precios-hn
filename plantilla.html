@@ -908,7 +908,7 @@ const vacioD=d=>!d||(!(d.hist||[]).length&&!(d.favs||[]).length&&!(d.listas||[])
 const leerP=id=>Object.assign(VACIO(),store.get(PKEY(id),{}));
 function setEstado(e){SY.e=e;SY.t=Date.now();const b=$("#perf");b.classList.toggle("sy-ok",e==="ok");b.classList.toggle("sy-pend",e==="pend"||e==="err");
   const l=$("#sy-txt");if(l)l.textContent=txtEstado()}
-const txtEstado=()=>!HOGAR?"No compartido":SY.e==="ok"?"Sincronizado":SY.e==="err"?"Sin conexión: se enviará cuando haya internet":"Enviando…";
+const txtEstado=()=>!HOGAR?"No compartido":SY.e==="ok"?"Sincronizado":SY.e==="err"?"Sin conexión: se enviará cuando haya internet"+(SY.m?" ("+SY.m+")":""):"Enviando…";
 /* Mezcla cuando dos celulares cambiaron lo mismo a la vez */
 function mezclar(L,R){
   const o=Object.assign(VACIO(),L),porId=(a,b)=>{const m=new Map();(b||[]).concat(a||[]).forEach(x=>m.set(x.id,x));return[...m.values()]};
@@ -963,7 +963,7 @@ async function nubeSync(todos){
       if(ok)break;
     }
     store.set("phn_sync",SYV);setEstado("ok");
-  }catch(e){setEstado("err")}
+  }catch(e){SY.m=String(e&&e.message||e).slice(0,60);setEstado("err")}
   syBusy=false;if(syQ){syQ=false;nubePush()}
 }
 function nubePush(){if(!HOGAR)return;setEstado("pend");clearTimeout(syT);syT=setTimeout(()=>nubeSync(false),1500)}
